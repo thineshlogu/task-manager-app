@@ -2,14 +2,13 @@ const express = require("express");
 const dotenv = require("dotenv");
 const cors = require("cors");
 
+dotenv.config();
+
 const connectDB = require("./config/db");
 
 // Import Routes
 const authRoutes = require("./routes/authRoutes");
 const taskRoutes = require("./routes/taskRoutes");
-
-// Load Environment Variables
-dotenv.config();
 
 // Initialize Express
 const app = express();
@@ -17,6 +16,20 @@ const app = express();
 // Middleware
 app.use(express.json());
 app.use(cors());
+
+// Database Connection Middleware
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        console.error("Database Connection Error:", error.message);
+
+        res.status(500).json({
+            message: "Database connection failed"
+        });
+    }
+});
 
 // Home Route
 app.get("/", (req, res) => {
@@ -27,21 +40,14 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/tasks", taskRoutes);
 
-// Port Number
-const PORT = process.env.PORT || 5000;
+// Local Server
+if (require.main === module) {
+    const PORT = process.env.PORT || 5000;
 
-// Start Server
-const startServer = async () => {
-    try {
-        await connectDB();
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
+}
 
-        app.listen(PORT, () => {
-            console.log(`Server running on port ${PORT}`);
-        });
-
-    } catch (error) {
-        console.error("Server startup failed:", error.message);
-    }
-};
-
-startServer();
+// Export Express App
+module.exports = app;
