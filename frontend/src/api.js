@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-    baseURL: "https://task-manager-71xqj43pc-thineshlogu.vercel.app/api",
+    baseURL: "https://task-manager-app-orpin-beta.vercel.app/api",
 });
 
 export default API;
